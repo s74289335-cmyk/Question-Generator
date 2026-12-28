@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HydraQuant — Quiz Setup</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230e9f9b'/><text x='32' y='44' font-size='38' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'>H</text></svg>">
+<link rel="stylesheet" href="/ui/simple.css">
+<style>
+  .back { display:inline-block; margin-bottom:14px; font-size:12.5px; font-weight:700; color:var(--muted); text-decoration:none; }
+  .back:hover { color:var(--accent-dark); }
+  .summary { text-align:center; font-size:12.5px; color:var(--muted); margin-top:10px; }
+  .setup-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .setup-actions .primary { width:auto; flex:1; min-width:180px; }
+  .pdf-btn {
+    padding:14px 18px; border-radius:13px; border:1.5px solid var(--line);
+    background:#fff; color:var(--ink); font:inherit; font-size:14px; font-weight:800; cursor:pointer;
+  }
+  .pdf-btn:hover { border-color:var(--accent); color:var(--accent-dark); }
+  .pdf-msg { font-size:12.5px; font-weight:700; color:var(--good); text-align:center; margin:8px 0 0; }
+  .pdf-msg.err { color:var(--bad); }
+</style>
+</head>
+<body>
+<div class="page">
+  <a class="back" href="/">← Back to Simple Quiz</a>
+  <header class="header">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">
+          <rect x="8" y="13" width="32" height="28" rx="9" fill="#fff"/>
+          <circle cx="19" cy="26" r="3.2" fill="#0a7d7a"/>
+          <circle cx="29" cy="26" r="3.2" fill="#0a7d7a"/>
+          <path d="M19 34 q5 4 10 0" fill="none" stroke="#0a7d7a" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M24 13 V7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="24" cy="6" r="2.6" fill="#ffd166"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Quiz Setup</h1>
+        <p>Choose topics and question count, then open your quiz</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="card">
+    <div class="step">
+      <div class="step-label">
+        <span><span class="step-num">1</span>Choose topics</span>
+        <span>
+          <button class="link-btn" onclick="setTopics(true)">All</button>
+          <span style="color:var(--line);margin:0 5px">|</span>
+          <button class="link-btn" onclick="setTopics(false)">None</button>
+        </span>
+      </div>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div class="step">
+      <div class="step-label"><span><span class="step-num">2</span>How many questions?</span></div>
+      <div class="stepper">
+        <button onclick="changeCount(-1)" aria-label="Fewer questions">−</button>
+        <span class="value" id="countValue">10</span>
+        <button onclick="changeCount(1)" aria-label="More questions">+</button>
+        <span class="note">spread evenly across your topics</span>
+      </div>
+    </div>
+
+    <div class="setup-actions">
+      <button class="primary" id="createBtn" onclick="createQuiz()">Create Quiz →</button>
+      <button class="pdf-btn" id="pdfBtn" onclick="downloadPdf()">📄 PDF with Solutions</button>
+    </div>
+    <p class="summary">Both buttons use the same verified question set for your selected count.</p>
+    <p class="pdf-msg" id="pdfMsg"></p>
+    <div class="error" id="error"></div>
+  </main>
+
+  <footer class="footer">
+    <a href="/studio">Advanced Agent Studio →</a>
+  </footer>
+</div>
+<script>
+const EMOJI = {
+  'Time, Speed & Distance': '🚂', 'Work & Time': '🛠️', 'Pipes & Cisterns': '🚰',
+  'Percentage & Discount': '🏷️', 'Profit & Loss': '💰', 'Simple Interest': '🏦',
+  'Averages': '📊', 'Ratio & Proportion': '⚖️', 'Trains & Speed Conversion': '🚄',
+  'Mixture & Alligation': '🧪',
+};
+const SHORT = {
+  tsd: 'Time & Distance', work: 'Work & Time', pipes: 'Pipes & Cisterns',
+  percentage: 'Percentage', profit_loss: 'Profit & Loss',
+  simple_interest: 'Simple Interest', average: 'Averages', ratio: 'Ratio',
+  train_pole: 'Trains & Speed', mixture: 'Mixture',
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let domains = [];
+let chosen = new Set();
+let count = 10;
+
+async function init() {
+  const data = await (await fetch('/api/domains')).json();
+  domains = data.domains;
+  chosen = new Set(domains.map(d => d.key));
+  renderChips();
+}
+
+function renderChips() {
+  $('chips').innerHTML = domains.map(d => `
+    <button class="chip ${chosen.has(d.key) ? 'on' : ''}" onclick="toggleTopic('${d.key}')">
+      ${EMOJI[d.label] || '✨'} ${esc(SHORT[d.key] || d.label)}
+    </button>`).join('');
+}
+function toggleTopic(key) {
+  chosen.has(key) ? chosen.delete(key) : chosen.add(key);
+  renderChips();
+}
+function setTopics(all) {
+  chosen = all ? new Set(domains.map(d => d.key)) : new Set();
+  renderChips();
+}
+function changeCount(delta) {
+  count = Math.max(1, Math.min(100, count + delta));
+  $('countValue').textContent = count;
+}
+
+async function createQuiz() {
+  if (!chosen.size) { $('error').textContent = 'Pick at least one topic.'; return; }
+  const btn = $('createBtn');
+  btn.disabled = true;
+  btn.textContent = 'Generating & verifying...';
+  $('error').textContent = '';
+  try {
+    const res = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'balanced', count, domains: [...chosen] })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Generation failed');
+    window.location.href = '/api/quiz';
+  } catch (err) {
+    $('error').textContent = err.message;
+    btn.disabled = false;
+    btn.textContent = 'Create Quiz →';
+  }
+}
+
+async function downloadPdf() {
+  const msg = $('pdfMsg');
+  if (!chosen.size) { msg.textContent = 'Pick at least one topic.'; msg.className = 'pdf-msg err'; return; }
+  const btn = $('pdfBtn');
+  btn.disabled = true;
+  msg.textContent = 'Preparing PDF...';
+  msg.className = 'pdf-msg';
+  try {
+    // Use the existing canonical session set when present (same as the quiz).
+    // Only generate if there is no set yet.
+    let state = await (await fetch('/api/state')).json();
+    let questions = state.questions || [];
+    if (!questions.length) {
+      msg.textContent = 'Generating your verified question set...';
+      const res = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: 'balanced', count, domains: [...chosen] })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Generation failed');
+      questions = data.questions || [];
+    }
+    const res = await fetch('/api/pdf'); // same canonical session set as the quiz
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || 'PDF download failed');
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `questionera-${questions.length}-questions.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    msg.textContent = `✓ ${questions.length} questions with solutions ready (same set as quiz)`;
+    msg.className = 'pdf-msg';
+  } catch (err) {
+    msg.textContent = err.message;
+    msg.className = 'pdf-msg err';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+init();
+</script>
+</body>
+</html>

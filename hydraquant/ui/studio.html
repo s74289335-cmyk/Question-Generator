@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questionera — Verified Quant Questions</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23111823'/><text x='32' y='44' font-size='38' font-family='sans-serif' font-weight='900' text-anchor='middle' fill='%23f7c948'>Q</text></svg>">
+<link rel="stylesheet" href="/ui/simple.css">
+<link rel="stylesheet" href="/ui/studio.css">
+</head>
+<body>
+<div class="studio-page">
+  <header class="header studio-header">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="30" height="30">
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3a8"/><stop offset="100%" stop-color="#f7c948"/></linearGradient></defs>
+          <circle cx="24" cy="24" r="15" fill="url(#g)" stroke="#111" stroke-width="2.5"/>
+          <circle cx="19" cy="22" r="3.2" fill="#111"/>
+          <circle cx="29" cy="22" r="3.2" fill="#111"/>
+          <circle cx="20.2" cy="20.8" r="1" fill="#fff"/>
+          <circle cx="30.2" cy="20.8" r="1" fill="#fff"/>
+          <path d="M18 31 q6 5 12 0" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M35 10 l2-5 2 5 5 2-5 2-2 5-2-5-5-2z" fill="#fff3a8" stroke="#111" stroke-width="1.2"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Questionera</h1>
+        <p>Verified quant questions — built by a 3-solver agent squad</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="tag">⚡ 10 topics · 2,006 unique problems · 100% solver agreement</span>
+      <h2>Generate. <span class="accent">Verify.</span> Quiz.</h2>
+      <p>Pick your topics and count. Questionera forges each question, then three independent solvers
+         crack it blind — only <strong>100% agreement</strong> makes the cut. Your quiz and PDF use the
+         <strong>exact same set</strong>.</p>
+    </section>
+
+    <section class="card start-card">
+      <div class="panel-head">
+        <div>
+          <h3>🎯 Mission Setup</h3>
+          <p>Choose your arena and squad size — then launch.</p>
+        </div>
+        <div class="mascot-row" aria-hidden="true"><span>🦊</span><span>🤖</span><span>🧠</span></div>
+      </div>
+
+      <div class="step">
+        <div class="step-label">
+          <span><span class="step-num">1</span>Choose topics</span>
+          <span>
+            <button class="link-btn" onclick="setTopics(true)">All</button>
+            <span style="color:#4a5670;margin:0 5px">|</span>
+            <button class="link-btn" onclick="setTopics(false)">None</button>
+          </span>
+        </div>
+        <div class="chips" id="chips"></div>
+      </div>
+
+      <div class="step">
+        <div class="step-label"><span><span class="step-num">2</span>How many questions?</span></div>
+        <div class="stepper">
+          <button onclick="changeCount(-1)" aria-label="Fewer questions">−</button>
+          <input id="countInput" type="number" min="1" max="100" value="10" aria-label="Number of questions">
+          <button onclick="changeCount(1)" aria-label="More questions">+</button>
+          <span class="note">same count for quiz and PDF</span>
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <button class="primary" id="quizBtn" onclick="openCountModal()">⚔️ Take Quiz</button>
+        <button class="pdf-btn" id="pdfBtn" onclick="downloadPdf()">📄 Download PDF + Solutions</button>
+      </div>
+      <p class="status-line" id="statusLine">Pick topics, set a count, then launch your mission.</p>
+      <p class="private-note">🔒 Private to your session · quiz and PDF always share the same verified questions</p>
+    </section>
+
+    <section class="how">
+      <div class="how-item">
+        <span class="how-icon">🎯</span>
+        <span class="how-num">1</span>
+        <b>Pick &amp; set count</b>
+        <p>Choose from 10 quant domains and decide how many questions you want.</p>
+      </div>
+      <div class="how-item">
+        <span class="how-icon">🤖</span>
+        <span class="how-num">2</span>
+        <b>3 solvers verify</b>
+        <p>Algebra, exact fractions, and constraint checks must all agree — 100%.</p>
+      </div>
+      <div class="how-item">
+        <span class="how-icon">📜</span>
+        <span class="how-num">3</span>
+        <b>Quiz or PDF</b>
+        <p>One verified set powers both the interactive quiz and the printable solution sheet.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modal" hidden>
+  <div class="modal">
+    <h3>⚔️ How many questions?</h3>
+    <p id="modalLead">We'll generate one verified set for your quiz and PDF.</p>
+    <input id="modalCount" type="number" min="1" max="100" value="10" aria-label="Questions for quiz">
+    <div class="modal-actions">
+      <button class="secondary" onclick="closeModal()">Cancel</button>
+      <button class="primary" id="modalGo" onclick="confirmQuiz()">Generate &amp; Start Quiz →</button>
+    </div>
+    <button class="link-btn modal-existing" id="modalExisting" onclick="openExistingQuiz()" hidden>Open existing quiz (same questions)</button>
+    <p class="modal-msg" id="modalMsg"></p>
+  </div>
+</div>
+<script src="/ui/studio.js"></script>
+</body>
+</html>

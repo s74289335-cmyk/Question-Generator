@@ -1,7 +1,10 @@
-@"
 .venv/
 venv/
 __pycache__/
 *.pyc
 .env
-"@ | Out-File -Encoding utf8 .gitignore
+sessions/
+*.pdf
+accepted_questions.json
+generation_logs.json
+quiz_single.html
