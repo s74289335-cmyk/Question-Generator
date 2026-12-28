@@ -13,7 +13,7 @@ _HTML_TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Questionera — Quiz</title>
+<title>Questioneria — Quiz</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23111823'/><text x='32' y='44' font-size='38' font-family='sans-serif' font-weight='900' text-anchor='middle' fill='%23f7c948'>Q</text></svg>">
 <style>
 :root { --ink:#f5f1e8; --panel:#161c29; --line:#3a445c; --yellow:#f7c948; --cyan:#2de2c5; --muted:#aebad0; --good:#59e38c; --bad:#ff6b7a; }
@@ -90,7 +90,7 @@ button:active { transform:translate(2px,2px); box-shadow:2px 2px 0 #000; }
 <body>
 <div id="container">
   <div class="top">
-    <h1>⚔️ Questionera Quiz</h1>
+    <h1>⚔️ Questioneria Quiz</h1>
     <span class="tag">3 solvers · 100% approved</span>
   </div>
   <p class="subtitle">Every problem was cleared by the 3-solver agent squad.</p>

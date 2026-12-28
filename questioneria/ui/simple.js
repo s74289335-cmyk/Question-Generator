@@ -1,4 +1,4 @@
-/* HydraQuant Simple Quiz — minimal, focused practice flow */
+/* Questioneria Simple Quiz — minimal, focused practice flow */
 const EMOJI = {
   'Time, Speed & Distance': '🚂', 'Work & Time': '🛠️', 'Pipes & Cisterns': '🚰',
   'Percentage & Discount': '🏷️', 'Profit & Loss': '💰', 'Simple Interest': '🏦',

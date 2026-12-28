@@ -1,4 +1,4 @@
-"""Pure-standard-library PDF builder for Questionera question + solution sheets.
+"""Pure-standard-library PDF builder for Questioneria question + solution sheets.
 
 Produces a clean, multi-page A4 document with the exact number of validated
 questions requested. No third-party PDF libraries are used.
@@ -103,7 +103,7 @@ class _Pdf:
         # Header band + teal accent
         self.ops.append(f"{_NAVY} rg 0 790 {PAGE_W} 52 re f\n".encode())
         self.ops.append(f"{_TEAL} rg 0 786 {PAGE_W} 4 re f\n".encode())
-        self.ops.append(self._text(48, 809, "Questionera", "F2", 17, _WHITE))
+        self.ops.append(self._text(48, 809, "Questioneria", "F2", 17, _WHITE))
         self.ops.append(self._text(220, 811, self.title, "F1", 10, "0.741 0.878 0.929"))
         self.ops.append(self._text(48, 28, "Verified by 3 independent solvers  |  100% consensus", "F1", 8, _MUTED))
         self.ops.append(

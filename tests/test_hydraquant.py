@@ -15,9 +15,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from hydraquant import DOMAIN_KEYS, DOMAIN_SPECS, GenerationPipeline, SmartValidator, run_solvers, save_batch
-from hydraquant.parser import exact_answer, parse_problem
-from hydraquant.server import HydraQuantServer
+from questioneria import DOMAIN_KEYS, DOMAIN_SPECS, GenerationPipeline, SmartValidator, run_solvers, save_batch
+from questioneria.parser import exact_answer, parse_problem
+from questioneria.server import QuestioneriaServer
 
 
 class TestMultiAgentPipeline(unittest.TestCase):
@@ -136,7 +136,7 @@ class TestWebApp(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        cls.server = HydraQuantServer(("127.0.0.1", 0), Path(cls.tmp.name))
+        cls.server = QuestioneriaServer(("127.0.0.1", 0), Path(cls.tmp.name))
         cls.port = cls.server.server_address[1]
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
         cls.thread.start()
@@ -176,14 +176,14 @@ class TestWebApp(unittest.TestCase):
         self.assertGreater(data["total_capacity"], 1000)
         status, html, _ = self._get("/")
         self.assertEqual(status, 200)
-        self.assertIn("Questionera", html)
+        self.assertIn("Questioneria", html)
         self.assertIn("Quick Quiz", html)
         self.assertNotIn("Custom quiz setup", html)
         self.assertNotIn("Validation Studio", html)
         self.assertNotIn("Quiz Setup", html)
         status, studio, _ = self._get("/studio")
         self.assertEqual(status, 200)
-        self.assertIn("Questionera", studio)
+        self.assertIn("Questioneria", studio)
         self.assertIn("Take Quiz", studio)
         self.assertIn("Download PDF", studio)
         self.assertIn("How many questions?", studio)
@@ -208,7 +208,7 @@ class TestWebApp(unittest.TestCase):
         self.assertTrue(all(all(q["validation"]["checks"].values()) for q in data["questions"]))
         status, quiz, _ = self._get("/api/quiz", cookie)
         self.assertEqual(status, 200)
-        self.assertIn("Questionera", quiz)
+        self.assertIn("Questioneria", quiz)
         self.assertNotIn("createQuiz", quiz)
         self.assertNotIn("Choose topics &amp; count", quiz)
         self.assertIn("3-solver agent squad", quiz)
@@ -255,14 +255,14 @@ class TestWebApp(unittest.TestCase):
     def test_health_and_pdf_export(self):
         status, body, _ = self._get("/health")
         self.assertEqual(status, 200)
-        self.assertEqual(json.loads(body), {"status": "ok", "service": "Questionera"})
+        self.assertEqual(json.loads(body), {"status": "ok", "service": "Questioneria"})
 
         status, data, _ = self._post(
             "/api/pdf", {"count": 7, "domains": ["tsd", "mixture"]}, raw=True
         )
         self.assertEqual(status, 200)
         self.assertTrue(data.startswith(b"%PDF-1.4"))
-        self.assertIn(b"(Questionera) Tj", data)
+        self.assertIn(b"(Questioneria) Tj", data)
         self.assertIn(b"/Type /Pages", data)
         for n in range(1, 8):
             self.assertIn(f"(Q{n}. ".encode(), data)

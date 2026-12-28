@@ -1,12 +1,12 @@
-"""CLI entry point for HydraQuant.
+"""CLI entry point for Questioneria.
 
 Usage:
-    python hydraquant.py                          # interactive menu
-    python hydraquant.py --count 10               # balanced batch across all domains
-    python hydraquant.py --count 6 --domains tsd,percentage,mixture
-    python hydraquant.py --per-domain tsd=3,work=2,simple_interest=4
-    python hydraquant.py --infinite               # stream questions (Ctrl+C to stop)
-    python hydraquant.py --serve --port 8000      # launch the web UI
+    python questioneria.py                          # interactive menu
+    python questioneria.py --count 10               # balanced batch across all domains
+    python questioneria.py --count 6 --domains tsd,percentage,mixture
+    python questioneria.py --per-domain tsd=3,work=2,simple_interest=4
+    python questioneria.py --infinite               # stream questions (Ctrl+C to stop)
+    python questioneria.py --serve --port 8000      # launch the web UI
 """
 
 from __future__ import annotations
@@ -17,9 +17,9 @@ import os
 from dataclasses import asdict
 from pathlib import Path
 
-from hydraquant import GenerationPipeline, save_batch
-from hydraquant.domain_specs import DOMAIN_KEYS
-from hydraquant.server import serve
+from questioneria import GenerationPipeline, save_batch
+from questioneria.domain_specs import DOMAIN_KEYS
+from questioneria.server import serve
 
 
 def _print_question(number: int, question) -> None:
@@ -93,7 +93,7 @@ def _parse_per_domain(raw: str | None) -> dict[str, int] | None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="HydraQuant multi-agent question generator")
+    parser = argparse.ArgumentParser(description="Questioneria multi-agent question generator")
     parser.add_argument("--count", type=int, help="Generate N unique questions (balanced batch)")
     parser.add_argument("--domains", help="Comma-separated domain keys to include")
     parser.add_argument("--per-domain", help="Exact counts, e.g. tsd=3,work=2,mixture=4")

@@ -1,7 +1,7 @@
 services:
   - type: web
-    name: questionera
+    name: questioneria
     runtime: python
     buildCommand: pip install -r requirements.txt
-    startCommand: python hydraquant.py --serve --host 0.0.0.0 --port $PORT
+    startCommand: python questioneria.py --serve --host 0.0.0.0 --port $PORT
     healthCheckPath: /health

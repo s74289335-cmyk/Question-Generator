@@ -1,4 +1,4 @@
-"""Data contracts shared by the HydraQuant agents."""
+"""Data contracts shared by the Questioneria agents."""
 
 from __future__ import annotations
 

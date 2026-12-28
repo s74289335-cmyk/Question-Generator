@@ -1,4 +1,4 @@
-/* Questionera landing page — one canonical question set per session */
+/* Questioneria landing page — one canonical question set per session */
 const EMOJI = {
   'Time, Speed & Distance': '🚂', 'Work & Time': '🛠️', 'Pipes & Cisterns': '🚰',
   'Percentage & Discount': '🏷️', 'Profit & Loss': '💰', 'Simple Interest': '🏦',
@@ -155,7 +155,7 @@ async function downloadPdf() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `questionera-${questions.length}-questions.pdf`;
+    a.download = `questioneria-${questions.length}-questions.pdf`;
     document.body.appendChild(a);
     a.click();
     a.remove();

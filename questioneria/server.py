@@ -1,4 +1,4 @@
-"""Zero-dependency local web app for Questionera.
+"""Zero-dependency local web app for Questioneria.
 
 Serves the generation dashboard, session-isolated REST API, PDF question sheets
 and deployable quiz using only the Python standard library. Each browser gets
@@ -29,7 +29,7 @@ MAX_SESSIONS = 40
 MAX_PDF_QUESTIONS = 100
 
 
-class HydraQuantState:
+class QuestioneriaState:
     """Per-session batch results with a root fallback for CLI-generated quizzes."""
 
     def __init__(self, out_dir: Path) -> None:
@@ -103,11 +103,11 @@ class HydraQuantState:
                 del self.sessions[old_sid]
 
 
-class HydraQuantHandler(BaseHTTPRequestHandler):
-    server: "HydraQuantServer"
+class QuestioneriaHandler(BaseHTTPRequestHandler):
+    server: "QuestioneriaServer"
 
     def log_message(self, format: str, *args) -> None:
-        print(f"[questionera] {self.address_string()} {format % args}")
+        print(f"[questioneria] {self.address_string()} {format % args}")
 
     def _resolve_session(self) -> str:
         cookie = SimpleCookie()
@@ -187,7 +187,7 @@ class HydraQuantHandler(BaseHTTPRequestHandler):
             questions = [asdict(q) for q in result.questions]
 
         pdf = build_pdf(questions, title=f"{len(questions)} Questions & Solutions")
-        filename = f"questionera-{len(questions)}-questions.pdf"
+        filename = f"questioneria-{len(questions)}-questions.pdf"
         self._send(
             HTTPStatus.OK, pdf, "application/pdf",
             {"Content-Disposition": f'attachment; filename="{filename}"'},
@@ -198,7 +198,7 @@ class HydraQuantHandler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
         if path == "/health":
-            return self._json(HTTPStatus.OK, {"status": "ok", "service": "Questionera"})
+            return self._json(HTTPStatus.OK, {"status": "ok", "service": "Questioneria"})
         if path in ("/", "/index.html"):
             self._send(HTTPStatus.OK, (UI_DIR / "index.html").read_bytes(), "text/html; charset=utf-8")
         elif path in ("/studio", "/studio.html"):
@@ -286,17 +286,17 @@ class HydraQuantHandler(BaseHTTPRequestHandler):
             self._json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": f"Generation failed: {exc}"})
 
 
-class HydraQuantServer(ThreadingHTTPServer):
+class QuestioneriaServer(ThreadingHTTPServer):
     allow_reuse_address = True
 
     def __init__(self, address: tuple[str, int], out_dir: Path):
-        self.state = HydraQuantState(out_dir)
-        super().__init__(address, HydraQuantHandler)
+        self.state = QuestioneriaState(out_dir)
+        super().__init__(address, QuestioneriaHandler)
 
 
 def serve(host: str = "127.0.0.1", port: int = 8000, out_dir: Optional[Path] = None) -> None:
-    server = HydraQuantServer((host, port), out_dir or Path("."))
-    print(f"\nQuestionera running at http://{host}:{port}")
+    server = QuestioneriaServer((host, port), out_dir or Path("."))
+    print(f"\nQuestioneria running at http://{host}:{port}")
     print("Health check: /health  |  PDF export: /api/pdf?count=10")
     print("Press Ctrl+C to stop.\n")
     try:

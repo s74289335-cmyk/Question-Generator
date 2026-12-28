@@ -1,6 +1,6 @@
-# HydraQuant — Self-Validating Multi-Agent Question Generator
+# Questioneria — Self-Validating Multi-Agent Question Generator
 
-HydraQuant generates quantitative aptitude word problems across **10 domains**
+Questioneria generates quantitative aptitude word problems across **10 domains**
 and only publishes a question when **three independent solver agents agree 100%**.
 
 ## Question domains (2,006 unique problems)
@@ -20,7 +20,7 @@ and only publishes a question when **three independent solver agents agree 100%*
 
 Every domain defines its own word-problem template, exact rational answer,
 three distinct solver computations and constraint equation in
-`hydraquant/domain_specs.py`. Adding a new domain = adding one class to the registry.
+`questioneria/domain_specs.py`. Adding a new domain = adding one class to the registry.
 
 ## Why validation is genuine
 
@@ -34,7 +34,7 @@ three distinct solver computations and constraint equation in
 | **Publisher** | Writes JSON, full audit log and deployable HTML quiz | Approved questions only |
 
 Solvers receive a frozen `RawProblem` with no `meta`, `answer_index` or derivation,
-and each re-parses the statement via `hydraquant/parser.py`. Validation cannot be
+and each re-parses the statement via `questioneria/parser.py`. Validation cannot be
 circular. Invalid and duplicate candidates are recycled with a logged reason.
 
 ## Web UI
@@ -42,7 +42,7 @@ circular. Invalid and duplicate candidates are recycled with a logged reason.
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python hydraquant.py --serve --port 8000
+python questioneria.py --serve --port 8000
 ```
 
 Four focused pages, so the experience stays simple by default:
@@ -52,7 +52,7 @@ Four focused pages, so the experience stays simple by default:
 | **`http://127.0.0.1:8000/`** | **Simple Quiz (default)** — one clean card, 3 steps: pick topic chips, set question count, Start Quiz. One question at a time, immediate feedback with derivation and 3/3 solver consensus, final score. |
 | **`http://127.0.0.1:8000/api/quiz/setup`** | **Quiz Setup** — choose topics and question count, then **Create Quiz →** generates a fresh validated batch and opens the standalone quiz. |
 | **`http://127.0.0.1:8000/api/quiz`** | **Standalone Cartoon Quiz** — a pure quiz screen (no setup controls) with friendly mascots, optimal solution and all three solver breakdowns on wrong answers. |
-| **`http://127.0.0.1:8000/studio`** | **Questionera — Validation Studio** — a clean, professional showcase of the multi-agent pipeline: pick topics & count, then watch the 3-act **Validation Showcase** (Prof. Quanta generates → 3 blind solvers answer independently → Judge Bot stamps the verdict). Step through any round, or download a **Questions + Solutions PDF** for any number of questions (1–100). |
+| **`http://127.0.0.1:8000/studio`** | **Questioneria — Validation Studio** — a clean, professional showcase of the multi-agent pipeline: pick topics & count, then watch the 3-act **Validation Showcase** (Prof. Quanta generates → 3 blind solvers answer independently → Judge Bot stamps the verdict). Step through any round, or download a **Questions + Solutions PDF** for any number of questions (1–100). |
 
 ### Questions + Solutions PDF (no JSON downloads)
 
@@ -68,7 +68,7 @@ POST /api/pdf   {"count": 10, "domains": ["tsd", "percentage"]}
 ```
 
 PDFs are generated on the fly with a pure-standard-library PDF writer
-(`hydraquant/pdf.py`) — no `reportlab`, `weasyprint`, or other packages.
+(`questioneria/pdf.py`) — no `reportlab`, `weasyprint`, or other packages.
 
 Each browser gets a private `hq_sid` session cookie, so **multiple people can generate
 and take quizzes at the same time** without overwriting each other's results. Session
@@ -81,9 +81,9 @@ remain available as a fallback.
 
 1. Push this folder to a GitHub repository and create a **New Blueprint Instance** on Render.
 2. Render builds with `requirements.txt` (empty — stdlib only), pins Python via
-   `runtime.txt`, and starts `python hydraquant.py --serve --host 0.0.0.0 --port $PORT`.
+   `runtime.txt`, and starts `python questioneria.py --serve --host 0.0.0.0 --port $PORT`.
 3. Add an UptimeRobot **HTTP(s) monitor** pointing at `https://<your-service>.onrender.com/health`.
-   `/health` returns `200 {"status": "ok", "service": "Questionera"}`.
+   `/health` returns `200 {"status": "ok", "service": "Questioneria"}`.
 4. `--host` and `--port` now default to `$HOST` / `$PORT` when `PORT` is set, so local
    runs still default to `127.0.0.1:8000` while Render binds `0.0.0.0:$PORT`.
 
@@ -92,11 +92,11 @@ Zero external dependencies: the server uses only Python's standard library.
 ## CLI
 
 ```bash
-python hydraquant.py                                   # interactive menu (incl. Web UI)
-python hydraquant.py --count 10                        # balanced across all 10 domains
-python hydraquant.py --count 6 --domains tsd,percentage,mixture
-python hydraquant.py --per-domain tsd=3,work=2,simple_interest=4
-python hydraquant.py --infinite                        # stream unique questions, Ctrl+C to stop
+python questioneria.py                                   # interactive menu (incl. Web UI)
+python questioneria.py --count 10                        # balanced across all 10 domains
+python questioneria.py --count 6 --domains tsd,percentage,mixture
+python questioneria.py --per-domain tsd=3,work=2,simple_interest=4
+python questioneria.py --infinite                        # stream unique questions, Ctrl+C to stop
 ```
 
 Other flags: `--seed 42`, `--max-attempts 200`, `--host`, `--port`, `--out ./output`.
@@ -111,8 +111,8 @@ Other flags: `--seed 42`, `--max-attempts 200`, `--host`, `--port`, `--out ./out
 ## Architecture
 
 ```
-hydraquant.py               CLI + web server launcher
-hydraquant/
+questioneria.py               CLI + web server launcher
+questioneria/
   domain_specs.py           10-domain registry (templates, exact answers, constraints)
   models.py                 RawProblem, Question, SolverResult, ValidationResult, AttemptRecord
   parser.py                 Independent text parser + exact constraint helper
@@ -128,7 +128,7 @@ hydraquant/
   ui/studio.html            Validation Studio (3-act showcase)
   ui/studio.css             Studio styles
   ui/studio.js              Studio showcase logic
-tests/test_hydraquant.py    unittest suite
+tests/test_questioneria.py    unittest suite
 ```
 
 Run the tests with:
