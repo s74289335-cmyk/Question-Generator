@@ -45,20 +45,23 @@ source .venv/bin/activate
 python questioneria.py --serve --port 8000
 ```
 
-Four focused pages, so the experience stays simple by default:
+The main experience is the **Questioneria landing page** (`/studio`):
 
 | Link | Purpose |
 | --- | --- |
-| **`http://127.0.0.1:8000/`** | **Simple Quiz (default)** — one clean card, 3 steps: pick topic chips, set question count, Start Quiz. One question at a time, immediate feedback with derivation and 3/3 solver consensus, final score. |
-| **`http://127.0.0.1:8000/api/quiz/setup`** | **Quiz Setup** — choose topics and question count, then **Create Quiz →** generates a fresh validated batch and opens the standalone quiz. |
-| **`http://127.0.0.1:8000/api/quiz`** | **Standalone Cartoon Quiz** — a pure quiz screen (no setup controls) with friendly mascots, optimal solution and all three solver breakdowns on wrong answers. |
-| **`http://127.0.0.1:8000/studio`** | **Questioneria — Validation Studio** — a clean, professional showcase of the multi-agent pipeline: pick topics & count, then watch the 3-act **Validation Showcase** (Prof. Quanta generates → 3 blind solvers answer independently → Judge Bot stamps the verdict). Step through any round, or download a **Questions + Solutions PDF** for any number of questions (1–100). |
+| **`http://127.0.0.1:8000/studio`** | **Questioneria (landing)** — pick topic chips and a question count, then **⚔️ Take Quiz** (asks how many questions, generates one verified set, opens the quiz) or **📄 Download PDF + Solutions** (prints that same set). No separate validation showcase or setup buttons. |
+| **`http://127.0.0.1:8000/`** | **Quick Quiz** — compact single-card quiz flow with topic chips, count stepper, instant feedback, derivation and 3/3 solver consensus. |
+| **`http://127.0.0.1:8000/api/quiz`** | **Standalone Quiz** — pure dark anime/cartoon quiz screen with mascots, optimal solution and all three solver breakdowns on wrong answers. |
+| **`http://127.0.0.1:8000/api/quiz/setup`** | Legacy setup page (direct link only; no longer promoted in the UI). |
+
+**One canonical set per session:** whichever button creates the set, `/api/quiz` and
+`/api/pdf` both read the same saved questions, so the quiz and the PDF always match.
 
 ### Questions + Solutions PDF (no JSON downloads)
 
 The web app never serves raw question JSON. Instead, insert the number of questions
-you want and click **📄 Download PDF** on `/studio` or **📄 PDF with Solutions** on
-`/api/quiz/setup` — you get a printable A4 PDF containing exactly that many
+you want and click **📄 Download PDF + Solutions** on `/studio` (or **📄 PDF with Solutions**
+on `/api/quiz/setup`) — you get a printable A4 PDF containing exactly that many
 validated questions, four options, the correct answer, the full derivation, and the
 3-solver consensus line for each. The same document is available directly via:
 

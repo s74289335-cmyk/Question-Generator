@@ -8,3 +8,4 @@ sessions/
 accepted_questions.json
 generation_logs.json
 quiz_single.html
+.DS_Store
