@@ -133,7 +133,8 @@ class QuestioneriaHandler(BaseHTTPRequestHandler):
         for key, value in (extra_headers or {}).items():
             self.send_header(key, value)
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != "HEAD":
+            self.wfile.write(body)
 
     def _json(self, status: int, payload: Dict) -> None:
         self._send(status, json.dumps(payload).encode("utf-8"), "application/json; charset=utf-8")
@@ -192,6 +193,10 @@ class QuestioneriaHandler(BaseHTTPRequestHandler):
             HTTPStatus.OK, pdf, "application/pdf",
             {"Content-Disposition": f'attachment; filename="{filename}"'},
         )
+
+    def do_HEAD(self) -> None:
+        # UptimeRobot and many monitors probe with HEAD; treat as GET without a body.
+        self.do_GET()
 
     def do_GET(self) -> None:
         self.sid = self._resolve_session()

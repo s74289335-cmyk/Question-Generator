@@ -256,6 +256,11 @@ class TestWebApp(unittest.TestCase):
         status, body, _ = self._get("/health")
         self.assertEqual(status, 200)
         self.assertEqual(json.loads(body), {"status": "ok", "service": "Questioneria"})
+        # HEAD support for uptime monitors (UptimeRobot/Render health probes)
+        req = urllib.request.Request(f"http://127.0.0.1:{self.port}/health", method="HEAD")
+        with urllib.request.urlopen(req) as res:
+            self.assertEqual(res.status, 200)
+            self.assertEqual(res.read(), b"")
 
         status, data, _ = self._post(
             "/api/pdf", {"count": 7, "domains": ["tsd", "mixture"]}, raw=True
