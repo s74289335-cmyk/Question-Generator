@@ -128,7 +128,7 @@ def main() -> None:
     elif args.infinite:
         run_infinite(pipeline, args.out, domains=domains)
     else:
-        print("\nHYDRAQUANT QUESTION GENERATOR")
+        print("\nQUESTIONERIA QUESTION GENERATOR")
         print("--------------------------------")
         print("1. Infinite Question Generation (Loop Mode)")
         print("2. Generate Fixed Number of Questions (Batch Mode)")
